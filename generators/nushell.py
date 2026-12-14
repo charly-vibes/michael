@@ -128,7 +128,24 @@ def emit(variant_name, v):
     )
     lines.append("")
     lines.append(f"$env.LS_COLORS = '{lsc}'")
-    return "\n".join(lines) + "\n"
+
+    # machine-readable flavor: tmux-theme copies this to
+    # ~/.cache/nushell-theme.json and a pre_prompt hook in config.nu applies
+    # it live in running shells (desktop stub = empty record + empty string)
+    theme = {
+        "color_config": {},
+        "ls_colors": lsc,
+    }
+    for key, (level, attr) in COLOR_MAP.items():
+        theme["color_config"][key] = (
+            {"fg": g(level), "attr": attr} if attr else g(level)
+        )
+    for key, (fg, bg) in BG_MAP.items():
+        if fg is None:
+            theme["color_config"][key] = {"bg": g(bg)}
+        else:
+            theme["color_config"][key] = {"fg": g(fg), "bg": g(bg)}
+    return "\n".join(lines) + "\n", theme
 
 
 if __name__ == '__main__':
@@ -136,7 +153,13 @@ if __name__ == '__main__':
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'out', 'nushell')
     os.makedirs(out, exist_ok=True)
     for name in ('light', 'dark'):
+        nu_code, theme = emit(name, ramp['variants'][name])
         path = os.path.join(out, f'michael-{name}.nu')
         with open(path, 'w') as fh:
-            fh.write(emit(name, ramp['variants'][name]))
+            fh.write(nu_code)
         print(f"wrote {path}")
+        path_json = os.path.join(out, f'michael-{name}.json')
+        with open(path_json, 'w') as fh:
+            json.dump(theme, fh, indent=1)
+            fh.write("\n")
+        print(f"wrote {path_json}")

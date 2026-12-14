@@ -73,8 +73,8 @@ for t in $Targets; do
       echo "      theme: { dark: michael-dark, light: michael-light }"
       ;;
     nushell)
-      cp -f out/nushell/michael-dark.nu out/nushell/michael-light.nu ~/.config/nushell/
-      echo "nushell: installed — sourced from config.nu (michael-dark.nu)"
+      cp -f out/nushell/michael-dark.nu out/nushell/michael-light.nu out/nushell/michael-dark.json out/nushell/michael-light.json ~/.config/nushell/
+      echo "nushell: installed — color-theme applied via ~/.cache/nushell-theme.json (tmux-theme)"
       ;;
     *)
       echo "unknown target: $t (use: gnome doom vscode ghostty windows)" >&2
