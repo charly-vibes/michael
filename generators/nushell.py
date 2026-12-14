@@ -127,7 +127,7 @@ def emit(variant_name, v):
         f"mi={c('faint')}"
     )
     lines.append("")
-    lines.append(f"$env.NU_LS_COLORS = '{lsc}'")
+    lines.append(f"$env.LS_COLORS = '{lsc}'")
     return "\n".join(lines) + "\n"
 
 
