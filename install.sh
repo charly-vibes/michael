@@ -5,7 +5,7 @@
 set -eu
 cd "$(dirname "$0")"
 
-Targets="${*:-gnome doom vscode ghostty tmux pi omp}"
+Targets="${*:-gnome doom vscode ghostty tmux pi omp nushell}"
 
 # generate all outputs once (plain python3, no dependencies)
 python3 generators/gnome_terminal.py    > /dev/null
@@ -15,6 +15,7 @@ python3 generators/ghostty.py           > /dev/null
 python3 generators/windows_terminal.py  > /dev/null
 python3 generators/pi_theme.py          > /dev/null
 python3 generators/tmux.py              > /dev/null
+python3 generators/nushell.py           > /dev/null
 
 for t in $Targets; do
   case "$t" in
@@ -70,6 +71,10 @@ for t in $Targets; do
       cp -f out/omp/michael-*.json ~/.omp/agent/themes/
       echo "omp: installed — set in ~/.omp/agent/config.yml:"
       echo "      theme: { dark: michael-dark, light: michael-light }"
+      ;;
+    nushell)
+      cp -f out/nushell/michael-dark.nu out/nushell/michael-light.nu ~/.config/nushell/
+      echo "nushell: installed — sourced from config.nu (michael-dark.nu)"
       ;;
     *)
       echo "unknown target: $t (use: gnome doom vscode ghostty windows)" >&2

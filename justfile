@@ -10,6 +10,7 @@ build:
     uv run generators/highlightjs.py
     uv run generators/pi_theme.py
     uv run generators/tmux.py
+    uv run generators/nushell.py
 
 # Run benchmark gates + render corpus PNGs (full and 4-bit e-ink simulation)
 check: build
