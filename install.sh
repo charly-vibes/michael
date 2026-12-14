@@ -67,7 +67,7 @@ for t in $Targets; do
       ;;
     omp)
       mkdir -p ~/.omp/agent/themes
-      cp -f out/pi/michael-*.json ~/.omp/agent/themes/
+      cp -f out/omp/michael-*.json ~/.omp/agent/themes/
       echo "omp: installed — set in ~/.omp/agent/config.yml:"
       echo "      theme: { dark: michael-dark, light: michael-light }"
       ;;
