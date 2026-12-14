@@ -111,6 +111,23 @@ def emit(variant_name, v):
         else:
             lines.append(f"    '{key}': {{ fg: '{g(fg)}' bg: '{g(bg)}' }}")
     lines.append("})")
+    # ls file coloring is driven by NU_LS_COLORS (LS_COLORS syntax), not
+    # color_config — replace the built-in extension rainbow with levels:
+    # dir = bold fg, exec = bold ink, symlink/pipe/orphan = muted, missing = faint
+    c = lambda level: "38;2;" + str(int(g(level)[1:3], 16)) + ";" + str(int(g(level)[3:5], 16)) + ";" + str(int(g(level)[5:7], 16))
+    lsc = (
+        f"di=1;{c('fg')}:"
+        f"ex=1;{c('ink')}:"
+        f"ln={c('muted')}:"
+        f"pi={c('muted')}:"
+        f"so={c('fg')}:"
+        f"bd=1;{c('strong')}:"
+        f"cd=1;{c('strong')}:"
+        f"or={c('muted')}:"
+        f"mi={c('faint')}"
+    )
+    lines.append("")
+    lines.append(f"$env.NU_LS_COLORS = '{lsc}'")
     return "\n".join(lines) + "\n"
 
 
