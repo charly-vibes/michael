@@ -5,7 +5,7 @@
 set -eu
 cd "$(dirname "$0")"
 
-Targets="${*:-gnome doom vscode ghostty}"
+Targets="${*:-gnome doom vscode ghostty tmux pi omp}"
 
 # generate all outputs once (plain python3, no dependencies)
 python3 generators/gnome_terminal.py    > /dev/null
@@ -13,6 +13,8 @@ python3 generators/doom_emacs.py        > /dev/null
 python3 generators/vscode.py            > /dev/null
 python3 generators/ghostty.py           > /dev/null
 python3 generators/windows_terminal.py  > /dev/null
+python3 generators/pi_theme.py          > /dev/null
+python3 generators/tmux.py              > /dev/null
 
 for t in $Targets; do
   case "$t" in
@@ -51,6 +53,23 @@ for t in $Targets; do
       echo "  2. merge the two objects into \"schemes\": [ ... ]"
       echo "  3. set \"colorScheme\": \"michael dark\" in your profile (or defaults)"
       echo "  4. recommended per-profile: \"cursorShape\": \"bar\", \"cursorBlinkingEnabled\": false"
+      ;;
+    tmux)
+      mkdir -p ~/.config/tmux
+      cp -f out/tmux/michael-*.tmux ~/.config/tmux/
+      echo "tmux: installed — source from ~/.tmux.conf or a script:"
+      echo "      tmux source-file ~/.config/tmux/michael-dark.tmux"
+      ;;
+    pi)
+      mkdir -p ~/.pi/agent/themes
+      cp -f out/pi/michael-*.json ~/.pi/agent/themes/
+      echo "pi: installed — /settings → Theme → michael-dark (or 'light')"
+      ;;
+    omp)
+      mkdir -p ~/.omp/agent/themes
+      cp -f out/pi/michael-*.json ~/.omp/agent/themes/
+      echo "omp: installed — set in ~/.omp/agent/config.yml:"
+      echo "      theme: { dark: michael-dark, light: michael-light }"
       ;;
     *)
       echo "unknown target: $t (use: gnome doom vscode ghostty windows)" >&2
