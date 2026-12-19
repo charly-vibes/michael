@@ -11,9 +11,11 @@ build:
     uv run generators/pi_theme.py
     uv run generators/tmux.py
     uv run generators/nushell.py
+    uv run generators/helix.py
 
 # Run benchmark gates + render corpus PNGs (full and 4-bit e-ink simulation)
 check: build
+    python3 bench/test_helix.py
     uv run bench/check.py
     uv run bench/render.py
 
@@ -48,6 +50,12 @@ install-vscode: build
     mkdir -p ~/.config/Code/User
     cp -f out/vscode/michael-*-color-theme.json ~/.config/Code/User/
     @echo "Select 'michael light' / 'michael dark' via Preferences: Color Theme."
+
+# Install: Helix editor theme
+install-helix: build
+    mkdir -p ~/.config/helix/themes
+    cp -f out/helix/michael-*.toml ~/.config/helix/themes/
+    @echo "Pick :theme michael-dark / michael-light in Helix."
 
 # Render corpus + publish gallery assets (images + manifest) to site/
 gallery: build

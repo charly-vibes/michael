@@ -71,6 +71,7 @@ Or pick targets explicitly:
 | Doom Emacs | `(custom-set-variables '(doom-theme 'doom-michael-dark))` |
 | VS Code | Preferences: Color Theme → *michael light/dark* |
 | Ghostty | add `theme = light:michael-light,dark:michael-dark` to `~/.config/ghostty/config` |
+| Helix | copy to `~/.config/helix/themes/`, then `:theme michael-dark` or `theme = "michael-dark"` in `config.toml` (helix ≥ 23.10) |
 | Windows Terminal | merge `out/windows-terminal/michael-schemes.json` into `settings.json` → `schemes`, set `"colorScheme": "michael dark"` |
 
 On Windows without a shell: `python generators/windows_terminal.py` works
@@ -109,7 +110,7 @@ truth, shared with the eval's console-session renderer).
 | `bench/eval.py` | blind vision eval via headless pi + OpenRouter |
 | `bench/ansi.py` | ANSI slot map (single source of truth) |
 | `bench/baselines.py` | Solarized / Flexoki baselines + canonical ANSI palettes |
-| `generators/` | GNOME Terminal dconf, Ghostty, Windows Terminal schemes, Doom deftheme, VS Code JSON, highlight.js CSS |
+| `generators/` | GNOME Terminal dconf, Ghostty, Windows Terminal schemes, Doom deftheme, VS Code JSON, highlight.js CSS, Helix TOML |
 | `install.sh` | dependency-free installer (stdlib-only generators) |
 | `notes/eval-experiments.org` | experiment log |
 | `site/` | GitHub Pages showcase |

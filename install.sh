@@ -1,6 +1,6 @@
 #!/bin/sh
 # michael installer — no uv, no just, stdlib-only generators.
-# Usage: ./install.sh [targets...]     targets: gnome doom vscode ghostty windows
+# Usage: ./install.sh [targets...]     targets: gnome doom vscode ghostty tmux pi omp nushell helix windows
 #        ./install.sh                  (auto: everything except windows)
 set -eu
 cd "$(dirname "$0")"
@@ -16,6 +16,7 @@ python3 generators/windows_terminal.py  > /dev/null
 python3 generators/pi_theme.py          > /dev/null
 python3 generators/tmux.py              > /dev/null
 python3 generators/nushell.py           > /dev/null
+python3 generators/helix.py             > /dev/null
 
 for t in $Targets; do
   case "$t" in
@@ -76,8 +77,14 @@ for t in $Targets; do
       cp -f out/nushell/michael-dark.nu out/nushell/michael-light.nu out/nushell/michael-dark.json out/nushell/michael-light.json ~/.config/nushell/
       echo "nushell: installed — color-theme applied via ~/.cache/nushell-theme.json (tmux-theme)"
       ;;
+    helix)
+      mkdir -p ~/.config/helix/themes
+      cp -f out/helix/michael-*.toml ~/.config/helix/themes/
+      echo "helix: installed — :theme michael-dark (or set in ~/.config/helix/config.toml:)"
+      echo '  theme = "michael-dark"'
+      ;;
     *)
-      echo "unknown target: $t (use: gnome doom vscode ghostty windows)" >&2
+      echo "unknown target: $t (use: gnome doom vscode ghostty tmux pi omp nushell helix windows)" >&2
       exit 1
       ;;
   esac
