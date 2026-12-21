@@ -25,10 +25,13 @@ def emit(variant_name, v):
         f'set -g status-style "bg={bg_alt},fg={fg}"',
         f'set -g status-left "#[bg={ink},fg={bg},bold] #S #[bg={faint},fg={bg}] #{{session_windows}}W #[bg={bg_alt}] "',
         'set -g status-left-length 40',
-        'set -g status-right-length 20',
-        f'set -g status-right " #[fg={muted}]%H:%M "',
+        'set -g status-right-length 40',
+        # prefix indicator: inverted badge with the active key table (prefix, resize, ...)
+        '# prefix indicator: inverted badge with the active key table (prefix, resize, ...)',
+        f'set -g status-right "#{{?#{{!=:#{{client_key_table}},root}},#[bg={ink},fg={bg},bold] #{{client_key_table}} #[bg={bg_alt}],}} #[fg={muted}]%H:%M "',
         f'set -g window-status-format "#[fg={muted}]#I:#W#[fg={bg_alt}] "',
-        f'set -g window-status-current-format "#[fg={ink},bold]#I:#W#[fg={bg_alt}] "',
+        # zoomed pane: inverted Z badge after the window name
+        f'set -g window-status-current-format "#[fg={ink},bold]#I:#W#{{?window_zoomed_flag,#[bg={ink},fg={bg}] Z,}}#[bg={bg_alt},fg={bg_alt}] "',
         'set -g window-status-separator ""',
         f'set -g mode-style "bg={strong},fg={bg}"',
         f'set -g pane-border-style "fg={faint}"',
