@@ -37,9 +37,13 @@ for t in $Targets; do
       echo "      (custom-set-variables '(doom-theme 'doom-michael-dark))"
       ;;
     vscode)
-      mkdir -p ~/.config/Code/User
-      cp -f out/vscode/michael-*-color-theme.json ~/.config/Code/User/
-      echo "vscode: installed — 'michael light/dark' in Preferences: Color Theme"
+      ext_dir=~/.vscode/extensions/charly.michael-theme
+      rm -rf "$ext_dir"
+      mkdir -p "$ext_dir/themes"
+      cp -f out/vscode/michael-*-color-theme.json "$ext_dir/themes/"
+      python3 generators/vscode_extension.py "$ext_dir"
+      echo "vscode: installed as local extension — reload VS Code, then pick"
+      echo "  'michael dark' / 'michael light' in Preferences: Color Theme"
       ;;
     ghostty)
       mkdir -p ~/.config/ghostty/themes

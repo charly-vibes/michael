@@ -45,11 +45,17 @@ install-doom: build
     cp -f out/doom-emacs/doom-michael-*.el ~/.doom.d/themes/
     @echo "Add to ~/.doom.d/config.el: (custom-set-variables '(doom-theme 'doom-michael-dark))"
 
-# Install: VS Code theme
+# Install: VS Code theme (as local extension — VS Code only discovers
+# themes contributed by extensions, not loose files in Code/User)
 install-vscode: build
-    mkdir -p ~/.config/Code/User
-    cp -f out/vscode/michael-*-color-theme.json ~/.config/Code/User/
-    @echo "Select 'michael light' / 'michael dark' via Preferences: Color Theme."
+    #!/bin/sh
+    set -eu
+    ext_dir=~/.vscode/extensions/charly.michael-theme
+    rm -rf "$ext_dir"
+    mkdir -p "$ext_dir/themes"
+    cp -f out/vscode/michael-*-color-theme.json "$ext_dir/themes/"
+    python3 generators/vscode_extension.py "$ext_dir"
+    echo "Reload VS Code, then 'michael dark'/'michael light' via Preferences: Color Theme."
 
 # Install: Helix editor theme
 install-helix: build
