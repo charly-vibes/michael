@@ -16,6 +16,7 @@ build:
 # Run benchmark gates + render corpus PNGs (full and 4-bit e-ink simulation)
 check: build
     python3 bench/test_helix.py
+    python3 bench/test_vscode.py
     uv run bench/check.py
     uv run bench/render.py
 

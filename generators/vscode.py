@@ -21,18 +21,23 @@ def to_scope_entry(tok, v):
     return {'foreground': fg, 'fontStyle': ' '.join(styles)}
 
 SCOPES = {
-    'keyword':      ['keyword.control', 'keyword.operator.new', 'storage.type', 'storage.modifier', 'keyword'],
+    # prose markup — mirrors helix.py SCOPE_TO_TOKEN so both editors agree:
+    # headings ride the weight channel (keyword = ink+bold), links are NOT
+    # underlined (underline stays diagnostic-only)
+    'keyword':      ['keyword.control', 'keyword.operator.new', 'storage.type', 'storage.modifier', 'keyword',
+                     'entity.name.section', 'markup.heading'],          # headings: ink+bold
     'type':         ['entity.name.type', 'entity.name.class', 'support.type', 'support.class'],
-    'functionDef':  ['entity.name.function.definition'],
-    'functionCall': ['entity.name.function', 'support.function', 'meta.function-call'],
-    'variable':     ['variable', 'variable.other'],
+    'functionDef':  ['entity.name.function.definition', 'markup.bold'],  # md bold: strong+bold
+    'functionCall': ['entity.name.function', 'support.function', 'meta.function-call',
+                     'string.other.link', 'markup.list'],               # md link text/bullets: strong
+    'variable':     ['variable', 'variable.other', 'markup.raw'],        # md inline code: fg
     'parameter':    ['variable.parameter'],
     'decorator':    ['meta.decorator', 'entity.other.attribute-name', 'meta.attribute'],
     'number':       ['constant.numeric'],
     'constant':     ['constant.language'],
-    'string':       ['string'],
+    'string':       ['string', 'markup.underline.link'],                 # md link url: muted, no underline
     'stringEscape': ['constant.character.escape'],
-    'docComment':   ['comment.block.documentation'],
+    'docComment':   ['comment.block.documentation', 'markup.italic', 'markup.quote'],  # md italic/quote: muted+italic
     'comment':      ['comment'],
     'operator':     ['keyword.operator'],
     'punctuation':  ['punctuation', 'meta.brace'],
