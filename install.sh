@@ -64,7 +64,8 @@ for t in $Targets; do
       mkdir -p ~/.config/tmux
       cp -f out/tmux/michael-*.tmux ~/.config/tmux/
       echo "tmux: installed — source from ~/.tmux.conf or a script:"
-      echo "      tmux source-file ~/.config/tmux/michael-dark.tmux"
+      echo "      tmux source-file ~/.config/tmux/michael-structure.tmux"
+      echo "      tmux source-file ~/.config/tmux/michael-dark.tmux   # or michael-light"
       ;;
     pi)
       mkdir -p ~/.pi/agent/themes

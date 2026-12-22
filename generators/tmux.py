@@ -1,8 +1,15 @@
 #!/usr/bin/env python3
-"""Generate tmux status/pane styles for both variants.
+"""Generate tmux theme files for both variants, split by concern.
 
-Compact status bar (clock only on the right) — sized for phones over SSH.
-Source with:  tmux source-file out/tmux/michael-dark.tmux
+- michael-structure.tmux: layout only (formats, lengths, separator), shared by
+  both variants. Colors are referenced as #{E:@m_*} placeholders.
+- michael-{dark,light}.tmux: palette only — @m_* hex values plus plain style
+  options. @m_* values store '##'-escaped hex because tmux expands the result
+  of #{E:...} as a format again, where a bare '#F' would be read as a
+  single-char variable; '##' survives that pass and yields '#XXXXXX'.
+
+Source with:  tmux source-file out/tmux/michael-structure.tmux
+              tmux source-file out/tmux/michael-dark.tmux
 """
 import json
 import os
@@ -14,25 +21,45 @@ def load():
         return json.load(fh)
 
 
-def emit(variant_name, v):
+def esc(hex_color):
+    """Escape '#' so the value survives a second format-expansion pass."""
+    return hex_color.replace('#', '##')
+
+
+def emit_structure():
+    lines = [
+        "# michael status structure — generated, do not edit",
+        "# Layout only: formats, lengths, separator. Colors come from the @m_*",
+        "# palette (michael-dark/light); values are '##'-escaped so tmux format",
+        "# expansion (#{E:@m_*}) yields '#XXXXXX'.",
+        'set -g status-left "#[bg=#{E:@m_ink},fg=#{E:@m_bg},bold] #S #[bg=#{E:@m_faint},fg=#{E:@m_bg}] #{session_windows}W #[bg=#{E:@m_alt}] "',
+        'set -g status-left-length 40',
+        'set -g status-right-length 40',
+        # prefix indicator: inverted badge with the active key table (prefix, resize, ...)
+        'set -g status-right "#{?#{!=:#{client_key_table},root},#[bg=#{E:@m_ink},fg=#{E:@m_bg},bold] #{client_key_table} #[bg=#{E:@m_alt}],} #[fg=#{E:@m_muted}]%H:%M "',
+        'set -g window-status-format "#[fg=#{E:@m_muted}]#I:#W#[bg=#{E:@m_alt},fg=#{E:@m_alt}] "',
+        # zoomed pane: inverted Z badge after the window name
+        'set -g window-status-current-format "#[fg=#{E:@m_ink},bold]#I:#W#{?window_zoomed_flag,#[bg=#{E:@m_ink},fg=#{E:@m_bg}] Z,}#[bg=#{E:@m_alt},fg=#{E:@m_alt}] "',
+        'set -g window-status-separator ""',
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def emit_palette(variant_name, v):
     g = lambda role: v[role]['hex']
     bg, bg_alt = g('bg'), g('bgAlt')
     ink, strong, fg, muted, faint = (g(k) for k in
                                      ('ink', 'strong', 'fg', 'muted', 'faint'))
     lines = [
-        f"# michael ({variant_name}) — generated, do not edit",
-        "# Usage: tmux source-file <this file>",
+        f"# michael ({variant_name}) palette — generated, do not edit",
+        "# Colors only: @m_* feed michael-structure.tmux via #{E:@m_*}; the rest",
+        "# are plain style options (never format-expanded, so raw hex is fine).",
+        f'set -g @m_ink "{esc(ink)}"',
+        f'set -g @m_bg "{esc(bg)}"',
+        f'set -g @m_alt "{esc(bg_alt)}"',
+        f'set -g @m_faint "{esc(faint)}"',
+        f'set -g @m_muted "{esc(muted)}"',
         f'set -g status-style "bg={bg_alt},fg={fg}"',
-        f'set -g status-left "#[bg={ink},fg={bg},bold] #S #[bg={faint},fg={bg}] #{{session_windows}}W #[bg={bg_alt}] "',
-        'set -g status-left-length 40',
-        'set -g status-right-length 40',
-        # prefix indicator: inverted badge with the active key table (prefix, resize, ...)
-        '# prefix indicator: inverted badge with the active key table (prefix, resize, ...)',
-        f'set -g status-right "#{{?#{{!=:#{{client_key_table}},root}},#[bg={ink},fg={bg},bold] #{{client_key_table}} #[bg={bg_alt}],}} #[fg={muted}]%H:%M "',
-        f'set -g window-status-format "#[fg={muted}]#I:#W#[fg={bg_alt}] "',
-        # zoomed pane: inverted Z badge after the window name
-        f'set -g window-status-current-format "#[fg={ink},bold]#I:#W#{{?window_zoomed_flag,#[bg={ink},fg={bg}] Z,}}#[bg={bg_alt},fg={bg_alt}] "',
-        'set -g window-status-separator ""',
         f'set -g mode-style "bg={strong},fg={bg}"',
         f'set -g pane-border-style "fg={faint}"',
         f'set -g pane-active-border-style "fg={ink}"',
@@ -47,8 +74,12 @@ if __name__ == '__main__':
     ramp = load()
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'out', 'tmux')
     os.makedirs(out, exist_ok=True)
+    paths = [os.path.join(out, 'michael-structure.tmux')]
+    with open(paths[0], 'w') as fh:
+        fh.write(emit_structure())
+    print(f"wrote {paths[0]}")
     for name in ('light', 'dark'):
         path = os.path.join(out, f'michael-{name}.tmux')
         with open(path, 'w') as fh:
-            fh.write(emit(name, ramp['variants'][name]))
+            fh.write(emit_palette(name, ramp['variants'][name]))
         print(f"wrote {path}")
