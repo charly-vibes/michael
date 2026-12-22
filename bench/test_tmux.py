@@ -49,6 +49,58 @@ def set_options(text):
     return set(re.findall(r'^set -g (@?[A-Za-z_-]+)', text, re.MULTILINE))
 
 
+def conditional_branches(fmt):
+    """Yield (condition, branch, else_branch) spans of every #{?...} in fmt.
+
+    Brace-aware: nested #{...} inside the condition don't end it. Branch text
+    must carry no inline styles — tmux re-expands branch content as a format,
+    which mangles '#X' sequences (styles there render broken or leak as
+    literal text). Styles belong outside the conditional, on unconditional
+    regions.
+    """
+    i = 0
+    while True:
+        start = fmt.find('#{?', i)
+        if start == -1:
+            return
+        depth, j = 0, start + 2
+        while j < len(fmt):
+            if fmt.startswith('#{', j):
+                depth += 1
+                j += 2
+            elif fmt[j] == '}':
+                if depth == 0:
+                    break
+                depth -= 1
+                j += 1
+            else:
+                j += 1
+        inner = fmt[start + 3:j]  # between '#{?' and matching '}'
+        # split condition from branches at the first top-level comma
+        depth, cut = 0, -1
+        for k, ch in enumerate(inner):
+            if fmt[start:].startswith('#{', k):
+                depth += 1
+            elif ch == '}' and depth:
+                depth -= 1
+            elif ch == ',' and depth == 0:
+                cut = k
+                break
+        cond, rest = inner[:cut], inner[cut + 1:]
+        depth, cut = 0, len(rest)
+        for k, ch in enumerate(rest):
+            if rest.startswith('#{', k):
+                depth += 1
+                k += 1
+            elif ch == '}' and depth:
+                depth -= 1
+            elif ch == ',' and depth == 0:
+                cut = k
+                break
+        yield cond, rest[:cut], rest[cut + 1:]
+        i = j + 1
+
+
 class TestStructurePaletteSplit(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -112,6 +164,18 @@ class TestStructurePaletteSplit(unittest.TestCase):
         for path in (STRUCTURE,) + tuple(os.path.join(OUT, f'michael-{n}.tmux')
                                          for n in PALETTES):
             self.assertNotIn('#{{', read(path), path)
+
+    def test_no_styles_inside_conditional_branches(self):
+        # branch content is re-expanded as a format: a style there either
+        # vanishes or leaks literal fragments ('bold]') — regression gate for
+        # the key-table badge
+        text = read(STRUCTURE)
+        for opt in FORMAT_OPTS:
+            value = re.search(r'^set -g ' + opt + r' "(.*)"$', text, re.MULTILINE).group(1)
+            for cond, on, off in conditional_branches(value):
+                for name, branch in (('if', on), ('else', off)):
+                    self.assertNotIn('#[', branch,
+                                     f'{opt} {name}-branch has inline style: {branch!r}')
 
     def test_structure_identical_across_variants(self):
         # one shared file: the palette choice must not change layout bytes

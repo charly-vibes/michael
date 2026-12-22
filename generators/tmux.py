@@ -36,10 +36,15 @@ def emit_structure():
         'set -g status-left-length 40',
         'set -g status-right-length 40',
         # prefix indicator: inverted badge with the active key table (prefix, resize, ...)
-        'set -g status-right "#{?#{!=:#{client_key_table},root},#[bg=#{E:@m_ink},fg=#{E:@m_bg},bold] #{client_key_table} #[bg=#{E:@m_alt}],} #[fg=#{E:@m_muted}]%H:%M "',
+        # NB: conditional branches carry PLAIN TEXT only — branch content is
+        # re-expanded as a format, so inline styles there render broken (or
+        # leak literal fragments). The badge style sits outside the branch on
+        # an unconditional region that is zero-width when idle.
+        'set -g status-right "#[bg=#{E:@m_ink},fg=#{E:@m_bg},bold]#{?#{!=:#{client_key_table},root}, #{client_key_table} ,}#[bg=#{E:@m_alt}] #[fg=#{E:@m_muted}]%H:%M "',
         'set -g window-status-format "#[fg=#{E:@m_muted}]#I:#W#[bg=#{E:@m_alt},fg=#{E:@m_alt}] "',
-        # zoomed pane: inverted Z badge after the window name
-        'set -g window-status-current-format "#[fg=#{E:@m_ink},bold]#I:#W#{?window_zoomed_flag,#[bg=#{E:@m_ink},fg=#{E:@m_bg}] Z,}#[bg=#{E:@m_alt},fg=#{E:@m_alt}] "',
+        # zoomed pane: inverted Z badge after the window name (style outside
+        # the branch, same rule as the key-table badge)
+        'set -g window-status-current-format "#[fg=#{E:@m_ink},bold]#I:#W#[bg=#{E:@m_ink},fg=#{E:@m_bg}]#{?window_zoomed_flag, Z,}#[bg=#{E:@m_alt},fg=#{E:@m_alt}] "',
         'set -g window-status-separator ""',
     ]
     return "\n".join(lines) + "\n"
